@@ -96,6 +96,44 @@ Linux Infrastructure Operations Lab Project
 ### 1. Clone the repository
 
 ```bash
-git clone <YOUR_REPOSITORY_URL>
+git clone https://github.com/imedamr/linux-infrastructure-operations.git
 cd linux-infrastructure-operations
 ```
+## Architecture Diagram
+
+```mermaid
+flowchart TD
+    Client[Client] --> Nginx[Nginx Reverse Proxy]
+    Nginx --> API[FastAPI Application]
+    API --> DB[(PostgreSQL Database)]
+
+    API --> Prometheus[Prometheus]
+    Prometheus --> Grafana[Grafana Dashboard]
+
+    Cron[Cron Scheduler] --> Health[Bash Health Checks]
+    Health --> Ansible[Ansible Recovery]
+    Ansible --> Nginx
+    Health --> Logs[Incident and Recovery Logs]
+```
+
+## Screenshots
+
+### 1. Grafana Monitoring Dashboard
+
+![Grafana Dashboard](screenshots/01-grafana-dashboard.PNG)
+
+### 2. Prometheus Monitoring Targets
+
+![Prometheus Targets](screenshots/02-prometheus-targets.PNG)
+
+### 3. Docker Compose Services
+
+![Docker Compose Services](screenshots/03-docker-compose-services.PNG)
+
+### 4. Ansible Automated Recovery
+
+![Ansible Automated Recovery](screenshots/04-ansible-automated-recovery.PNG)
+
+### 5. Automated Nginx Recovery
+
+![Automated Nginx Recovery](screenshots/05-automated-nginx-recovery.PNG)
