@@ -1,0 +1,45 @@
+---
+- name: Recover Nginx if it is stopped or unhealthy
+  hosts: linux_servers
+  become: true
+
+  tasks:
+    - name: Check which Compose services are running
+      ansible.builtin.command:
+        cmd: docker compose -f /opt/infrastructure/compose.yaml ps --status running --services
+      register: running_services
+      changed_when: false
+
+    - name: Start Nginx if its container is not running
+      ansible.builtin.command:
+        cmd: docker compose -f /opt/infrastructure/compose.yaml up -d --no-deps nginx
+      when: "'nginx' not in running_services.stdout_lines"
+
+    - name: Check Nginx health endpoint
+      ansible.builtin.uri:
+        url: http://localhost:8080/nginx-health
+        status_code: 200
+      register: nginx_health
+      failed_when: false
+      changed_when: false
+
+    - name: Restart Nginx if its health check fails
+      ansible.builtin.command:
+        cmd: docker compose -f /opt/infrastructure/compose.yaml restart nginx
+      when:
+        - "'nginx' in running_services.stdout_lines"
+        - nginx_health.status | default(0) != 200
+
+    - name: Verify Nginx health after recovery
+      ansible.builtin.uri:
+        url: http://localhost:8080/nginx-health
+        status_code: 200
+        return_content: true
+      register: final_health
+      retries: 10
+      delay: 3
+      until: final_health.status | default(0) == 200
+
+    - name: Display final Nginx health response
+      ansible.builtin.debug:
+        var: final_health.content

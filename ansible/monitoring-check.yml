@@ -1,0 +1,28 @@
+---
+- name: Verify Infrastructure Services
+  hosts: linux_servers
+  become: true
+
+  tasks:
+    - name: Check FastAPI
+      ansible.builtin.uri:
+        url: http://localhost:8080/health
+        status_code: 200
+
+    - name: Check Prometheus
+      ansible.builtin.uri:
+        url: http://localhost:9090/-/healthy
+        status_code: 200
+
+    - name: Check Grafana
+      ansible.builtin.uri:
+        url: http://localhost:3000/api/health
+        status_code: 200
+
+    - name: Check PostgreSQL
+      ansible.builtin.command:
+        cmd: docker compose exec -T database pg_isready -U infrauser -d infrastructure
+      args:
+        chdir: /opt/infrastructure
+      register: postgres_status
+      changed_when: false

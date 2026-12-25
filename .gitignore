@@ -1,0 +1,23 @@
+# Environment variables and secrets
+.env
+.env.*
+
+# Runtime logs
+logs/
+*.log
+
+# Python temporary files
+__pycache__/
+*.py[cod]
+
+# Backup files
+*.save
+*.bak
+*~
+
+# Virtual machine files
+.vagrant/
+
+# Operating system files
+.DS_Store
+Thumbs.db

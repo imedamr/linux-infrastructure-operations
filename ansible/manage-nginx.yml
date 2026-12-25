@@ -1,0 +1,19 @@
+---
+- name: Manage Nginx with Ansible
+  hosts: linux_servers
+  become: true
+
+  tasks:
+    - name: Ensure Nginx container is running
+      community.docker.docker_compose_v2:
+        project_src: /opt/infrastructure
+        services:
+          - nginx
+        state: present
+        dependencies: false
+
+    - name: Verify application HTTP response
+      ansible.builtin.uri:
+        url: http://localhost:8080/health
+        method: GET
+        status_code: 200

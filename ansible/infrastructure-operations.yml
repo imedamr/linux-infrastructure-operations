@@ -1,0 +1,9 @@
+---
+- name: Configure Linux server
+  ansible.builtin.import_playbook: setup-server.yml
+
+- name: Manage Nginx
+  ansible.builtin.import_playbook: manage-nginx.yml
+
+- name: Verify infrastructure
+  ansible.builtin.import_playbook: monitoring-check.yml
